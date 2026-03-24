@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Årshjul</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1>Årshjul</h1>
+        <div class="year-selector">
+          <button id="prev-year" class="btn-icon" aria-label="Föregående år">&#8249;</button>
+          <span id="current-year-display" class="year-label">2026</span>
+          <button id="next-year" class="btn-icon" aria-label="Nästa år">&#8250;</button>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="view-toggle">
+          <button id="view-wheel" class="btn-view active" title="Hjulvy">&#9711; Hjul</button>
+          <button id="view-list" class="btn-view" title="Listvy">&#9776; Lista</button>
+        </div>
+        <button id="add-event-btn" class="btn-primary">+ Lägg till händelse</button>
+      </div>
+    </header>
+
+    <!-- Alarm banner -->
+    <div id="alarm-banner" class="alarm-banner hidden"></div>
+
+    <!-- Main content -->
+    <main class="app-main">
+      <!-- Wheel view -->
+      <section id="wheel-view" class="view-section active">
+        <div class="wheel-container">
+          <svg id="annual-wheel" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg">
+            <!-- Rendered by wheel.js -->
+          </svg>
+        </div>
+        <div class="wheel-legend">
+          <div class="legend-section">
+            <h3>Kvartal</h3>
+            <div class="legend-items">
+              <span class="legend-dot q1"></span><span>Q1 Jan–Mar</span>
+              <span class="legend-dot q2"></span><span>Q2 Apr–Jun</span>
+              <span class="legend-dot q3"></span><span>Q3 Jul–Sep</span>
+              <span class="legend-dot q4"></span><span>Q4 Okt–Dec</span>
+            </div>
+          </div>
+          <div class="legend-section">
+            <h3>Larm</h3>
+            <div class="legend-items">
+              <span class="legend-dot alarm-60"></span><span>60 dagar</span>
+              <span class="legend-dot alarm-30"></span><span>30 dagar</span>
+              <span class="legend-dot holiday"></span><span>Helgdag</span>
+              <span class="legend-dot workday-warning"></span><span>Röd dag/helg – justering</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- List view -->
+      <section id="list-view" class="view-section">
+        <div class="quarters-grid">
+          <div class="quarter-panel q1-panel">
+            <div class="quarter-header q1-header">
+              <h2>Q1</h2><span class="quarter-dates">Jan – Mar</span>
+            </div>
+            <div class="quarter-body" id="q1-events"></div>
+          </div>
+          <div class="quarter-panel q2-panel">
+            <div class="quarter-header q2-header">
+              <h2>Q2</h2><span class="quarter-dates">Apr – Jun</span>
+            </div>
+            <div class="quarter-body" id="q2-events"></div>
+          </div>
+          <div class="quarter-panel q3-panel">
+            <div class="quarter-header q3-header">
+              <h2>Q3</h2><span class="quarter-dates">Jul – Sep</span>
+            </div>
+            <div class="quarter-body" id="q3-events"></div>
+          </div>
+          <div class="quarter-panel q4-panel">
+            <div class="quarter-header q4-header">
+              <h2>Q4</h2><span class="quarter-dates">Okt – Dec</span>
+            </div>
+            <div class="quarter-body" id="q4-events"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tooltip -->
+    <div id="tooltip" class="tooltip hidden"></div>
+
+    <!-- Event modal -->
+    <div id="event-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modal-title">Ny händelse</h2>
+          <button class="modal-close" id="modal-close" aria-label="Stäng">&times;</button>
+        </div>
+        <form id="event-form" novalidate>
+          <input type="hidden" id="event-id" />
+
+          <div class="form-group">
+            <label for="event-name">Namn *</label>
+            <input type="text" id="event-name" required placeholder="Händelsens namn" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="event-date">Datum / Deadline *</label>
+              <input type="date" id="event-date" required />
+            </div>
+            <div class="form-group">
+              <label for="event-quarter">Kvartal *</label>
+              <select id="event-quarter" required>
+                <option value="">Välj kvartal</option>
+                <option value="Q1">Q1 (Jan–Mar)</option>
+                <option value="Q2">Q2 (Apr–Jun)</option>
+                <option value="Q3">Q3 (Jul–Sep)</option>
+                <option value="Q4">Q4 (Okt–Dec)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="event-description">Beskrivning</label>
+            <textarea id="event-description" rows="2" placeholder="Valfri beskrivning"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="event-category">Kategori</label>
+            <select id="event-category">
+              <option value="general">Allmänt</option>
+              <option value="finance">Ekonomi</option>
+              <option value="hr">HR / Personal</option>
+              <option value="strategy">Strategi</option>
+              <option value="compliance">Compliance</option>
+              <option value="meeting">Möte</option>
+            </select>
+          </div>
+
+          <div class="form-check">
+            <input type="checkbox" id="event-recurring" />
+            <label for="event-recurring">Återkommande varje år</label>
+          </div>
+
+          <div class="alarm-preview" id="alarm-preview"></div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" id="delete-event-btn" style="display:none">Ta bort</button>
+            <div class="form-actions-right">
+              <button type="button" class="btn-secondary" id="cancel-btn">Avbryt</button>
+              <button type="submit" class="btn-primary">Spara</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/holidays.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/wheel.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
